@@ -1,6 +1,29 @@
 Changelog
 =========
 
+1.1 (unreleased)
+----------------
+
+**Upgrade notes**
+
+- PHP is limited to 8.1 - 8.4.
+- Raised minimal versions of dependencies to those that really work: `nette/application` 3.2.3, `nette/http` 3.3
+  and `nette/utils` 4.0.4 (the last two were used directly but not required).
+
+**Added**
+
+- Documentation, tests and continuous integration.
+
+**Changed**
+
+- Coding standard switched to DressCode.
+- PSR-4 autoloading only, the redundant classmap is removed.
+
+**Fixed**
+
+- `JsScope::setJsScope()` with an explicit scope, e.g. `setJsScope('Admin:Users')`, threw `TypeError`.
+
+
 1.0.3 (2026-12-14)
 ------------------
 

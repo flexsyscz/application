@@ -1,4 +1,5 @@
 /vendor
 /composer.lock
+/temp
 /intellij-latte-pro.xml
 /node_modules

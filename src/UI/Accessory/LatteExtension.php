@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Application\UI\Accessory;
 
@@ -8,19 +6,22 @@ use Flexsyscz\Application\Exceptions\AssetNotFoundException;
 use Flexsyscz\Application\Exceptions\FileNotFoundException;
 use Flexsyscz\FileSystem\Directories\AssetsDirectory;
 use Flexsyscz\FileSystem\Directories\DataDirectory;
+use Flexsyscz\FileSystem\Directories\Directory;
 use Latte\Extension;
 use Nette\Http\Request;
 use Nette\Utils\FileSystem;
 
 
+/**
+ * Latte filter humanFileSize and functions asset() and data() returning absolute URLs with a hash of the file content.
+ */
 class LatteExtension extends Extension
 {
 	public function __construct(
 		private readonly Request $httpRequest,
 		private readonly AssetsDirectory $assetsDirectory,
 		private readonly DataDirectory $dataDirectory,
-	)
-	{
+	) {
 	}
 
 
@@ -46,46 +47,46 @@ class LatteExtension extends Extension
 		$units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
 		$bytes = max($size, 0);
-		$pow = floor(($bytes ? log($bytes) : 0) / log(1024));
-		$pow = min($pow, count($units) - 1);
+		$pow = (int) min(floor(($bytes ? log($bytes) : 0) / log(1024)), count($units) - 1);
 
-		$bytes /= pow(1024, $pow);
-		return round($bytes, $precision) . $units[$pow];
+		return round($bytes / 1024 ** $pow, $precision) . $units[$pow];
 	}
 
 
+	/**
+	 * @throws AssetNotFoundException
+	 */
 	public function asset(string $path): string
 	{
-		if ($this->assetsDirectory->exists($path)) {
-			$absolutePath = FileSystem::normalizePath($this->assetsDirectory->getAbsolutePath($path));
-			$hash = hash_file('sha256', $absolutePath);
-
-			$path = FileSystem::normalizePath($this->assetsDirectory->getRelativePath($path));
-			$path = str_replace('\\', '/', $path);
-			$basePath = $this->httpRequest->getUrl()->getBasePath();
-			$httpRelativePath = sprintf('%s/%s?hash=%s', $basePath === '/' ? '' : $basePath, $path, $hash);
-
-			return $this->httpRequest->getUrl()->getHostUrl() . preg_replace('#/+#', '/', $httpRelativePath);
+		if (!$this->assetsDirectory->exists($path)) {
+			throw new AssetNotFoundException(sprintf("Asset '%s' not found.", $path));
 		}
 
-		throw new AssetNotFoundException(sprintf("Asset '%s' not found.", $path));
+		return $this->getUrl($this->assetsDirectory, $path);
 	}
 
 
+	/**
+	 * @throws FileNotFoundException
+	 */
 	public function data(string $path): string
 	{
-		if ($this->dataDirectory->exists($path)) {
-			$absolutePath = FileSystem::normalizePath($this->dataDirectory->getAbsolutePath($path));
-			$hash = hash_file('sha256', $absolutePath);
-
-			$path = FileSystem::normalizePath($this->dataDirectory->getRelativePath($path));
-			$path = str_replace('\\', '/', $path);
-			$basePath = $this->httpRequest->getUrl()->getBasePath();
-			$httpRelativePath = sprintf('%s/%s?hash=%s', $basePath === '/' ? '' : $basePath, $path, $hash);
-
-			return $this->httpRequest->getUrl()->getHostUrl() . preg_replace('#/+#', '/', $httpRelativePath);
+		if (!$this->dataDirectory->exists($path)) {
+			throw new FileNotFoundException(sprintf("File '%s' not found.", $path));
 		}
 
-		throw new FileNotFoundException(sprintf("File '%s' not found.", $path));
+		return $this->getUrl($this->dataDirectory, $path);
+	}
+
+
+	private function getUrl(Directory $directory, string $path): string
+	{
+		$hash = hash_file('sha256', FileSystem::normalizePath($directory->getAbsolutePath($path)));
+
+		$path = str_replace('\\', '/', FileSystem::normalizePath($directory->getRelativePath($path)));
+		$basePath = $this->httpRequest->getUrl()->getBasePath();
+		$httpRelativePath = sprintf('%s/%s?hash=%s', $basePath === '/' ? '' : $basePath, $path, $hash);
+
+		return $this->httpRequest->getUrl()->getHostUrl() . preg_replace('#/+#', '/', $httpRelativePath);
 	}
 }

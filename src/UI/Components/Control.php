@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Application\UI\Components;
 
@@ -13,7 +11,6 @@ abstract class Control extends Nette\Application\UI\Control implements Nette\Sec
 {
 	use FlashMessages;
 	use TranslatedComponent;
-
 
 	public function getResourceId(): string
 	{
