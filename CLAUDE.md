@@ -36,6 +36,6 @@ Společná pravidla knihoven (PHP verze, DressCode, CI, konvence, vydávání) j
 
 ## Stav projektu
 
-- Vydaná verze je **v1.0.3** (tag na `main`), větev `release/1.0`.
-- Rozpracovaná **1.1** ve větvi `fixes-v1.1`: převod na DressCode a GitHub CI, testy, oprava `JsScope` s explicitním scope.
+- Aktuální verze je **v1.1** (tag na `main`, vydaná 2026-12-14 přes PR #1), větev `release/1.1`. `branch-alias` `dev-main: 1.1-dev`. Řada 1.0 je ve větvi `release/1.0`.
+- 1.1 přinesla převod na DressCode a GitHub CI, testy a opravu `JsScope` s explicitním scope. Další změny zatím nejsou naplánované.
 - Změny se dělají ve vlastní větvi a do `main` jdou přes pull request na GitHubu.
