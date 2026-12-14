@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types = 1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Application\UI\Presenters;
 
@@ -16,7 +14,6 @@ abstract class Presenter extends Nette\Application\UI\Presenter implements Nette
 {
 	use FlashMessages;
 	use TranslatedComponent;
-
 
 	public function getResourceId(): string
 	{
