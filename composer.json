@@ -16,7 +16,7 @@
 		"nette/security": "^3.2",
 		"latte/latte": "^3.0",
 		"flexsyscz/file-system": "^2.0",
-		"flexsyscz/flash-messages": "^2.0",
+		"flexsyscz/flash-messages": "^2.1",
 		"flexsyscz/localization": "^2.0"
 	},
 	"require-dev": {
